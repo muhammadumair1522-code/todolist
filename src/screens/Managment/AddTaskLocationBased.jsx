@@ -77,6 +77,7 @@ const AddTaskLocationBased = ({ navigation, route }) => {
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [requireAllArrive, setRequireAllArrive] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const [geofence, setGeofence] = useState({
@@ -155,6 +156,9 @@ const AddTaskLocationBased = ({ navigation, route }) => {
         longitude: geofence.longitude,
         geofenceRadiusMeters: geofence.geofenceRadiusMeters,
         geofenceEnabled: geofence.geofenceEnabled && hasPlace,
+
+        // Group place task: alert only when every registered member has arrived.
+        requireAllArrive: isGroupTask && hasPlace && requireAllArrive,
 
         // Registered user the task is handed to (server sets AssignedTo).
         ...assignmentPayload(assignTarget),
@@ -274,6 +278,32 @@ const AddTaskLocationBased = ({ navigation, route }) => {
             onChange={patch => setGeofence(current => ({ ...current, ...patch }))}
             navigation={navigation}
           />
+
+          {isGroupTask && hasPlace ? (
+            <label className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={requireAllArrive}
+                disabled={loading}
+                onChange={event => setRequireAllArrive(event.target.checked)}
+              />
+              <span>
+                <span className="block text-[14px] font-semibold text-slate-800">
+                  Alert me only when everyone has arrived
+                </span>
+                <span className="mt-1 block text-[12px] text-slate-500">
+                  Every member gets a "go to this place" alert now. You get one alert when every registered member is at the place.
+                </span>
+              </span>
+            </label>
+          ) : null}
+
+          {isGroupTask && hasPlace && !requireAllArrive && !assignedUserId ? (
+            <p className="rounded-2xl bg-sky-50 px-4 py-3 text-[13px] text-sky-800">
+              Any one member can pick this task. The first member to pick it takes it, and the others and the managers are told.
+            </p>
+          ) : null}
 
           <div className="flex gap-3">
             <Button
